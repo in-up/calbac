@@ -23,22 +23,24 @@ export function useCalendarApi() {
       }
 
       const result = await response.json()
-      const events: CalendarEvent[] = result.events || []
+      // The backend now returns a root `events` property
+      const events: CalendarEvent[] = (result.events || []).map((e: any) => ({ ...e, id: e.id || `evt-${Math.random()}` }))
 
       // Update current events
       setCurrentEvents(events)
 
-      // Add to history
-      const historyItem = {
-        id: `h${Date.now()}`,
-        createdAt: new Date().toISOString(),
-        inputType: data.type,
-        inputPreview: data.content.slice(0, 100),
-        eventsCount: events.length,
-        events,
+      // Add to history if there are events
+      if (events.length > 0) {
+        const historyItem: PasteHistoryItem = {
+          id: `h${Date.now()}`,
+          createdAt: new Date().toISOString(),
+          inputType: data.type,
+          inputPreview: data.content.slice(0, 100),
+          eventsCount: events.length,
+          events,
+        }
+        addToHistory(historyItem)
       }
-
-      addToHistory(historyItem)
 
       return events
     } catch (error) {

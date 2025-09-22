@@ -37,8 +37,8 @@ export function EventCardsList({ events, onEditEvent, onDownloadEvent, onDownloa
       </div>
 
       {/* Cards Container - Horizontal scroll centered */}
-      <div className="w-full overflow-x-auto">
-        <div className="flex gap-4 justify-center min-w-full pb-4">
+      <div className="w-full overflow-x-auto pb-4">
+        <div className="flex gap-4 justify-start min-w-max px-4 md:px-0 md:justify-center">
           {events.map((event) => (
             <EventCard key={event.id} event={event} onEdit={onEditEvent} onDownload={onDownloadEvent} />
           ))}

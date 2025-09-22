@@ -11,6 +11,7 @@ interface AppStore extends AppState {
   clearCurrentEvents: () => void
   removeFromHistory: (id: string) => void
   clearHistory: () => void
+  toggleHistoryModal: () => void
 
   // Computed
   getHistoryById: (id: string) => PasteHistoryItem | undefined
@@ -24,6 +25,7 @@ export const useAppStore = create<AppStore>()(
       history: [],
       isLoading: false,
       error: null,
+      isHistoryModalOpen: false,
 
       // Actions
       setCurrentEvents: (events) => set({ currentEvents: events, error: null }),
@@ -45,6 +47,8 @@ export const useAppStore = create<AppStore>()(
         })),
 
       clearHistory: () => set({ history: [] }),
+
+      toggleHistoryModal: () => set((state) => ({ isHistoryModalOpen: !state.isHistoryModalOpen })),
 
       // Computed
       getHistoryById: (id) => get().history.find((item) => item.id === id),

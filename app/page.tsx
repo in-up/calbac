@@ -3,39 +3,32 @@
 import { useState, useEffect } from "react"
 import { ChatInput } from "@/components/chat-input"
 import { EventCardsList } from "@/components/event-cards-list"
-import { HistorySidebar } from "@/components/history-sidebar"
 import { LoadingSkeleton } from "@/components/loading-skeleton"
 import { EventEditModal } from "@/components/event-edit-modal"
-import type { CalendarEvent, PasteHistoryItem } from "@/types/calendar"
+import type { CalendarEvent } from "@/types/calendar"
 import { useAppStore } from "@/store/app-store"
-import { useMockApi } from "@/hooks/use-mock-api"
+import { useCalendarApi } from "@/hooks/use-calendar-api"
 import { useICSDownload } from "@/hooks/use-ics-download"
-import { mockHistoryItems } from "@/mocks/calendar-events"
+import { AppHeader } from "@/components/app-header"
+import { Button } from "@/components/ui/button"
+import { HistoryModal } from "@/components/history-modal"
+// import { mockHistoryItems } from "@/mocks/calendar-events" // Mock data is no longer needed
 
 export default function HomePage() {
   const {
     currentEvents,
-    history,
     isLoading,
     error,
     setCurrentEvents,
-    addToHistory,
-    removeFromHistory,
     clearCurrentEvents,
+    toggleHistoryModal,
   } = useAppStore()
 
-  const { generateCalendar } = useMockApi()
+  const { generateCalendar } = useCalendarApi()
   const { downloadSingleEvent, downloadMultipleEvents } = useICSDownload()
 
   const [editingEvent, setEditingEvent] = useState<CalendarEvent | null>(null)
   const [isEditModalOpen, setIsEditModalOpen] = useState(false)
-
-  // Initialize with mock history on first load
-  useEffect(() => {
-    if (history.length === 0) {
-      mockHistoryItems.forEach((item) => addToHistory(item))
-    }
-  }, [history.length, addToHistory])
 
   const handleSubmit = async (data: { type: "text" | "image"; content: string }) => {
     try {
@@ -43,18 +36,6 @@ export default function HomePage() {
     } catch (error) {
       console.error("Error processing input:", error)
     }
-  }
-
-  const handleSelectHistory = (item: PasteHistoryItem) => {
-    setCurrentEvents(item.events)
-  }
-
-  const handleDeleteHistory = (id: string) => {
-    removeFromHistory(id)
-  }
-
-  const handleNewChat = () => {
-    clearCurrentEvents()
   }
 
   const handleEditEvent = (event: CalendarEvent) => {
@@ -76,50 +57,51 @@ export default function HomePage() {
   }
 
   return (
-    <div className="flex h-screen bg-background">
-      {/* Sidebar */}
-      <HistorySidebar
-        history={history}
-        onSelectHistory={handleSelectHistory}
-        onDeleteHistory={handleDeleteHistory}
-        onNewChat={handleNewChat}
-      />
+    <div className="flex flex-col h-screen bg-background">
+      <AppHeader />
 
       {/* Main Content */}
-      <div className="flex-1 flex flex-col">
-        {/* Error Display */}
-        {error && (
-          <div className="p-4">
-            <div className="bg-destructive/10 border border-destructive/20 rounded-lg p-4 max-w-2xl mx-auto">
-              <p className="text-destructive text-sm">{error}</p>
+      <main className="flex-1 flex flex-col items-center justify-center p-4 md:p-8">
+        <div className="w-full max-w-4xl flex-1 flex flex-col justify-center">
+          {/* Error Display */}
+          {error && (
+            <div className="absolute top-20 left-1/2 -translate-x-1/2 w-full max-w-2xl p-4">
+              <div className="bg-destructive/10 border border-destructive/20 rounded-lg p-4">
+                <p className="text-destructive text-sm">{error}</p>
+              </div>
             </div>
-          </div>
-        )}
+          )}
 
-        {/* Main Content Area */}
-        <div className="flex-1 flex items-center justify-center p-8">
-          <div className="w-full max-w-4xl">
-            {isLoading ? (
-              <LoadingSkeleton />
-            ) : currentEvents.length > 0 ? (
-              <EventCardsList
-                events={currentEvents}
-                onEditEvent={handleEditEvent}
-                onDownloadEvent={handleDownloadEvent}
-                onDownloadAll={handleDownloadAll}
-              />
-            ) : (
-              <div className="space-y-8">
-                <div className="text-center space-y-4">
-                  <h1 className="text-2xl font-semibold">텍스트나 이미지를 붙여넣어 일정을 생성하세요</h1>
-                  <p className="text-muted-foreground">AI가 자동으로 캘린더 이벤트를 추출해드립니다</p>
-                </div>
+          {isLoading ? (
+            <LoadingSkeleton />
+          ) : currentEvents.length > 0 ? (
+            <EventCardsList
+              events={currentEvents}
+              onEditEvent={handleEditEvent}
+              onDownloadEvent={handleDownloadEvent}
+              onDownloadAll={handleDownloadAll}
+            />
+          ) : (
+            <div className="space-y-8 text-center">
+              <div className="space-y-2">
+                <h1 className="text-3xl md:text-4xl font-bold tracking-tight">
+                  붙여넣기 한 번으로, 일정 관리 시작.
+                </h1>
+                <p className="text-muted-foreground md:text-lg">
+                  AI가 텍스트나 이미지에서 캘린더 이벤트를 자동으로 추출해 드립니다.
+                </p>
+              </div>
+              <div className="w-full max-w-2xl mx-auto">
                 <ChatInput onSubmit={handleSubmit} isLoading={isLoading} />
               </div>
-            )}
-          </div>
+            </div>
+          )}
         </div>
-      </div>
+        
+        <footer className="py-4">
+            <Button variant="link" className="text-muted-foreground" onClick={toggleHistoryModal}>기록 보기</Button>
+        </footer>
+      </main>
 
       <EventEditModal
         event={editingEvent}
@@ -130,6 +112,7 @@ export default function HomePage() {
         }}
         onSave={handleSaveEvent}
       />
+      <HistoryModal />
     </div>
   )
 }

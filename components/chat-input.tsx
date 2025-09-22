@@ -1,11 +1,11 @@
 "use client"
 
 import type React from "react"
-
 import { useState, useRef, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { Send, Loader2 } from "lucide-react"
+import Tesseract from "tesseract.js"
 
 interface ChatInputProps {
   onSubmit: (data: { type: "text" | "image"; content: string }) => void
@@ -14,10 +14,11 @@ interface ChatInputProps {
 
 export function ChatInput({ onSubmit, isLoading }: ChatInputProps) {
   const [input, setInput] = useState("")
+  const [isOcrLoading, setIsOcrLoading] = useState(false)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
 
   const handleSubmit = () => {
-    if (!input.trim() || isLoading) return
+    if (!input.trim() || isLoading || isOcrLoading) return
     onSubmit({ type: "text", content: input.trim() })
     setInput("")
   }
@@ -29,28 +30,42 @@ export function ChatInput({ onSubmit, isLoading }: ChatInputProps) {
     }
   }
 
-  const handlePaste = async (e: React.ClipboardEvent) => {
+  const handlePaste = (e: React.ClipboardEvent) => {
     const items = e.clipboardData?.items
     if (!items) return
 
-    for (const item of Array.from(items)) {
-      if (item.type.startsWith("image/")) {
-        e.preventDefault()
-        const file = item.getAsFile()
-        if (file) {
-          onSubmit({ type: "image", content: "OCR 결과 텍스트 (구현 예정)" })
-        }
-        return
+    const imageItem = Array.from(items).find((item) => item.type.startsWith("image/"))
+
+    if (imageItem) {
+      e.preventDefault()
+      const file = imageItem.getAsFile()
+      if (file) {
+        setIsOcrLoading(true)
+        Tesseract.recognize(file, "eng+kor", {
+          logger: (m) => console.log(m), // Optional: log progress
+        })
+          .then(({ data: { text } }) => {
+            onSubmit({ type: "image", content: text })
+          })
+          .catch((err) => {
+            console.error("OCR Error:", err)
+            // Optionally, inform the user about the error
+          })
+          .finally(() => {
+            setIsOcrLoading(false)
+          })
       }
+      return
     }
 
+    // Let the default paste action happen for text
     setTimeout(() => {
-      const pastedText = e.clipboardData?.getData("text")
+      const pastedText = textareaRef.current?.value
       if (pastedText && pastedText.trim()) {
         onSubmit({ type: "text", content: pastedText.trim() })
-        setInput("")
+        setInput("") // Clear textarea after processing
       }
-    }, 100)
+    }, 0)
   }
 
   // Auto-resize textarea
@@ -62,30 +77,36 @@ export function ChatInput({ onSubmit, isLoading }: ChatInputProps) {
     }
   }, [input])
 
+  const totalLoading = isLoading || isOcrLoading
+
   return (
-    <div className="relative w-full max-w-2xl mx-auto">
-      <div className="relative flex items-end gap-3 p-4 bg-background border border-border rounded-2xl shadow-sm">
+    <div className="relative w-full">
+      <form
+        onSubmit={(e) => {
+          e.preventDefault()
+          handleSubmit()
+        }}
+      >
         <Textarea
           ref={textareaRef}
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={handleKeyDown}
           onPaste={handlePaste}
-          placeholder="텍스트나 이미지를 붙여넣으세요..."
-          className="min-h-[24px] max-h-[200px] resize-none border-0 bg-transparent p-0 text-base focus-visible:ring-0 focus-visible:ring-offset-0"
-          rows={1}
-          disabled={isLoading}
+          placeholder={isOcrLoading ? "이미지 분석 중..." : "여기에 텍스트나 이미지를 붙여넣으세요..."}
+          className="min-h-[60px] w-full resize-none rounded-xl border border-input bg-background p-4 pr-16 text-base shadow-sm focus-visible:ring-1 focus-visible:ring-ring"
+          disabled={totalLoading}
         />
         <Button
-          onClick={handleSubmit}
-          disabled={!input.trim() || isLoading}
-          size="sm"
-          className="flex-shrink-0 rounded-xl h-8 w-8 p-0"
+          type="submit"
+          disabled={(!input.trim() && !isOcrLoading) || totalLoading}
+          size="icon"
+          className="absolute top-1/2 right-3 -translate-y-1/2 rounded-lg"
         >
-          {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+          {totalLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Send className="h-5 w-5" />}
           <span className="sr-only">전송</span>
         </Button>
-      </div>
+      </form>
     </div>
   )
 }
