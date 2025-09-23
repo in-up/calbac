@@ -35,13 +35,13 @@ export function AppHeader() {
 
   return (
     <div className="w-full">
-      <div className="relative mx-auto flex max-w-fit items-center gap-1 rounded-full bg-muted/90 p-1 backdrop-blur-md">
+      <div className="relative mx-auto flex max-w-fit items-center gap-1 rounded-full bg-muted/50 p-1 backdrop-blur-md">
         <button
           className="flex flex-shrink-0 items-center gap-2 py-1 pl-3 pr-2"
           onClick={() => handleTabChange('main')}
         >
           <Image src="/logo.png" alt="Calbac Logo" width={20} height={20} />
-          <span className="font-semibold" style={{ fontFamily: 'PDH, sans-serif' }}>{t["logo.text"]}</span>
+          <span className="" style={{ fontFamily: 'PDH, sans-serif' }}>{t["logo.text"]}</span>
         </button>
 
         <div className="hidden items-center md:flex">

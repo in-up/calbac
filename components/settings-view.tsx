@@ -33,6 +33,15 @@ const dictionaries = {
   },
 }
 
+// Mapping from locale to country code for Tossface flags
+const localeToFlag: Record<Locale, string> = {
+  ko: "kr",
+  en: "us",
+  "zh-CN": "cn",
+  "zh-TW": "tw",
+  ja: "jp",
+}
+
 export function SettingsView() {
   const { language, setLanguage, useLocalStorage, setUseLocalStorage } = useAppStore()
 
@@ -46,24 +55,38 @@ export function SettingsView() {
     { value: "ja", label: t["settings.language.japanese"] },
   ]
 
+  const renderFlag = (locale: Locale) => (
+    <i className={`tossface-flag tossface-flag--${localeToFlag[locale]} mr-2`} />
+  )
+
   return (
     <div className="w-full max-w-2xl mx-auto">
-      <h2 className="text-2xl font-bold mb-4">{t["settings.title"]}</h2>
+      <h2 className="text-2xl font-bold mb-6">{t["settings.title"]}</h2>
       <div className="space-y-8">
         {/* Language Settings */}
-        <div className="space-y-2">
-          <Label htmlFor="language-select" className="text-lg">{t["settings.language.label"]}</Label>
-          <p className="text-sm text-muted-foreground">
-            {t["settings.language.description"]}
-          </p>
+        <div className="flex items-start justify-between">
+          <div className="flex-1 pr-8">
+            <Label htmlFor="language-select" className="text-lg font-semibold">{t["settings.language.label"]}</Label>
+            <p className="text-sm text-muted-foreground mt-1">
+              {t["settings.language.description"]}
+            </p>
+          </div>
           <Select value={language} onValueChange={(value: Locale) => setLanguage(value)}>
-            <SelectTrigger id="language-select" className="w-full md:w-1/2">
-              <SelectValue placeholder="Select language" />
+            <SelectTrigger id="language-select" className="w-[220px]">
+              <SelectValue asChild>
+                <div className="flex items-center">
+                  {renderFlag(language)}
+                  {languageOptions.find(opt => opt.value === language)?.label}
+                </div>
+              </SelectValue>
             </SelectTrigger>
             <SelectContent>
               {languageOptions.map((option) => (
                 <SelectItem key={option.value} value={option.value}>
-                  {option.label}
+                  <div className="flex items-center">
+                    {renderFlag(option.value)}
+                    {option.label}
+                  </div>
                 </SelectItem>
               ))}
             </SelectContent>
@@ -71,18 +94,20 @@ export function SettingsView() {
         </div>
 
         {/* Local Storage Settings */}
-        <div className="space-y-2">
-            <Label htmlFor="local-storage-switch" className="text-lg">{t["settings.storage.label"]}</Label>
-            <p className="text-sm text-muted-foreground">
-                {t["settings.storage.description"]}
+        <div className="flex items-start justify-between">
+          <div className="flex-1 pr-8">
+            <Label htmlFor="local-storage-switch" className="text-lg font-semibold">{t["settings.storage.label"]}</Label>
+            <p className="text-sm text-muted-foreground mt-1">
+              {t["settings.storage.description"]}
             </p>
-            <div className="flex items-center space-x-2 pt-2">
-                <Switch 
-                    id="local-storage-switch" 
-                    checked={useLocalStorage} 
-                    onCheckedChange={setUseLocalStorage}
-                />
-            </div>
+          </div>
+          <div className="flex items-center h-10">
+            <Switch 
+              id="local-storage-switch" 
+              checked={useLocalStorage} 
+              onCheckedChange={setUseLocalStorage}
+            />
+          </div>
         </div>
 
       </div>

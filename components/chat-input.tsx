@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
-import { Send, Loader2, UploadCloud } from "lucide-react"
+import { ArrowUp, Loader2, UploadCloud } from "lucide-react"
 import { useAppStore } from "@/store/app-store"
 
 interface ChatInputProps {
@@ -85,7 +85,7 @@ export function ChatInput({ onSubmit, isDragging }: ChatInputProps) {
           size="icon"
           className="absolute top-1/2 right-3 -translate-y-1/2 rounded-lg"
         >
-          {totalLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Send className="h-5 w-5" />}
+          {totalLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : <ArrowUp className="h-5 w-5" />}
           <span className="sr-only">전송</span>
         </Button>
       </form>

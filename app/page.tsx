@@ -140,7 +140,7 @@ export default function HomePage() {
     return (
       <div className="space-y-8 text-center">
         <div className="space-y-2">
-          <h1 className="text-3xl md:text-4xl font-bold tracking-tight" style={{ fontFamily: 'PDH, sans-serif' }}>{t["home.title"]}</h1>
+          <h1 className="text-3xl md:text-4xl tracking-tight" style={{ fontFamily: 'Daisy, sans-serif' }}>{t["home.title"]}</h1>
           <p className="text-muted-foreground md:text-lg">{t["home.subtitle"]}</p>
         </div>
         <div className="w-full max-w-2xl mx-auto">

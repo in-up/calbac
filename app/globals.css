@@ -1,6 +1,16 @@
 @font-face {
+  font-family: 'Daisy';
+  src: url('/daisy.ttf') format('truetype');
+}
+
+@font-face {
   font-family: 'PDH';
-  src: url('/pdh.ttf') format('truetype');
+  src: url('/PDH.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Demong';
+  src: url('/demong.ttf') format('truetype');
 }
 
 @import "tailwindcss";
@@ -19,7 +29,7 @@
   --primary-foreground: oklch(0.985 0 0);
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
+  --muted: oklch(0.90 0 0);
   --muted-foreground: oklch(0.556 0 0);
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
