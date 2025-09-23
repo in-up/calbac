@@ -141,7 +141,7 @@ export default function HomePage() {
       <div className="space-y-8 text-center">
         <div className="space-y-2">
           <h1 className="text-3xl md:text-4xl tracking-tight" style={{ fontFamily: 'Daisy, sans-serif' }}>{t["home.title"]}</h1>
-          <p className="text-muted-foreground md:text-lg">{t["home.subtitle"]}</p>
+          <p className="text-muted-foreground md:text-base">{t["home.subtitle"]}</p>
         </div>
         <div className="w-full max-w-2xl mx-auto">
           <ChatInput onSubmit={handleSubmit} isDragging={isDragging} />
@@ -177,7 +177,7 @@ export default function HomePage() {
       </div>
 
       {/* Main Content with padding-top to avoid overlap */}
-      <main className="flex-1 flex flex-col items-center justify-center p-4 md:p-8 pt-24">
+      <main className="flex-1 flex flex-col items-center justify-start p-4 md:p-8 pt-24">
         <div className="w-full max-w-4xl flex-1 flex flex-col justify-center">
           {/* Error Display */}
           {error && (

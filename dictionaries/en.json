@@ -13,5 +13,12 @@
   "settings.language.english": "English",
   "settings.language.chinese_simplified": "Chinese (Simplified)",
   "settings.language.chinese_traditional": "Chinese (Traditional)",
-  "settings.language.japanese": "Japanese"
+  "settings.language.japanese": "Japanese",
+  "settings.theme.label": "Theme",
+  "settings.theme.description": "Sets the color scheme for the app.",
+  "settings.theme.system": "System",
+  "settings.theme.light": "Light",
+  "settings.theme.dark": "Dark",
+  "settings.storage.label": "Use Local Storage",
+  "settings.storage.description": "Save data to your browser for the 'History' feature and language settings. Disabling this will clear all history."
 }

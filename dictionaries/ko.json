@@ -7,11 +7,18 @@
   "home.subtitle": "텍스트나 이미지를 붙여넣어 일정을 자동으로 추출해보세요",
   "home.placeholder": "여기에 텍스트나 이미지를 붙여넣으세요...",
   "settings.title": "설정",
-  "settings.language.label": "언어",
+  "settings.language.label": "언어 (Language)",
   "settings.language.description": "UI 및 AI 응답 언어를 설정합니다.",
   "settings.language.korean": "한국어",
   "settings.language.english": "영어",
   "settings.language.chinese_simplified": "중국어 (간체)",
   "settings.language.chinese_traditional": "중국어 (번체)",
-  "settings.language.japanese": "일본어"
+  "settings.language.japanese": "일본어",
+  "settings.theme.label": "테마",
+  "settings.theme.description": "앱의 색상 테마를 설정합니다.",
+  "settings.theme.system": "시스템",
+  "settings.theme.light": "라이트",
+  "settings.theme.dark": "다크",
+  "settings.storage.label": "로컬 저장소 사용",
+  "settings.storage.description": "'기록 보기' 기능과 언어 설정을 위해 브라우저에 데이터를 저장합니다. 비활성화하면 모든 기록이 삭제됩니다."
 }

@@ -1,9 +1,10 @@
 'use client'
 
 import Image from "next/image"
+import { useTheme } from "next-themes"
 import { useAppStore, ActiveView } from "@/store/app-store"
 import { Tab } from '@headlessui/react'
-import { Fragment } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import ko from "@/dictionaries/ko.json"
 import en from "@/dictionaries/en.json"
 
@@ -11,7 +12,14 @@ const dictionaries = { ko, en }
 
 export function AppHeader() {
   const { language, clearCurrentEvents, activeView, setActiveView } = useAppStore()
+  const { resolvedTheme } = useTheme()
+  const [logoSrc, setLogoSrc] = useState("/logo.png")
+
   const t = dictionaries[language] || dictionaries.ko
+
+  useEffect(() => {
+    setLogoSrc(resolvedTheme === 'dark' ? '/logo-white.png' : '/logo.png')
+  }, [resolvedTheme])
 
   const handleTabChange = (view: ActiveView) => {
     setActiveView(view)
@@ -40,7 +48,7 @@ export function AppHeader() {
           className="flex flex-shrink-0 items-center gap-2 py-1 pl-3 pr-2"
           onClick={() => handleTabChange('main')}
         >
-          <Image src="/logo.png" alt="Calbac Logo" width={20} height={20} />
+          <Image src={logoSrc} alt="Calbac Logo" width={20} height={20} />
           <span className="" style={{ fontFamily: 'PDH, sans-serif' }}>{t["logo.text"]}</span>
         </button>
 
