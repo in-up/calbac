@@ -8,21 +8,20 @@ export type Locale = "ko" | "en" | "zh-CN" | "zh-TW" | "ja"
 interface AppStore extends AppState {
   language: Locale
   lastApiCallHadResults: boolean | null
+  isOcrLoading: boolean
 
   // Actions
   setCurrentEvents: (events: CalendarEvent[]) => void
   addToHistory: (item: PasteHistoryItem) => void
   setLoading: (loading: boolean) => void
+  setOcrLoading: (loading: boolean) => void
   setError: (error: string | null) => void
   clearCurrentEvents: () => void
   removeFromHistory: (id: string) => void
   clearHistory: () => void
   toggleHistoryModal: () => void
   setLanguage: (language: Locale) => void
-  setLastApiCallHadResults: (hadResults: boolean | null) => void
-
-  // Computed
-  getHistoryById: (id: string) => PasteHistoryItem | undefined
+  updateEvent: (eventId: string, updatedFields: Partial<CalendarEvent>) => void
 }
 
 export const useAppStore = create<AppStore>()(
@@ -32,6 +31,7 @@ export const useAppStore = create<AppStore>()(
       currentEvents: [],
       history: [],
       isLoading: false,
+      isOcrLoading: false,
       error: null,
       isHistoryModalOpen: false,
       language: "ko", // Default language
@@ -47,8 +47,9 @@ export const useAppStore = create<AppStore>()(
         })),
 
       setLoading: (loading) => set({ isLoading: loading }),
+      setOcrLoading: (loading) => set({ isOcrLoading: loading }),
 
-      setError: (error) => set({ error, isLoading: false }),
+      setError: (error) => set({ error, isLoading: false, isOcrLoading: false }),
 
       clearCurrentEvents: () => set({ currentEvents: [], lastApiCallHadResults: null }),
 
@@ -62,8 +63,13 @@ export const useAppStore = create<AppStore>()(
       toggleHistoryModal: () => set((state) => ({ isHistoryModalOpen: !state.isHistoryModalOpen })),
 
       setLanguage: (language) => set({ language }),
-
-      setLastApiCallHadResults: (hadResults) => set({ lastApiCallHadResults: hadResults }),
+      
+      updateEvent: (eventId, updatedFields) =>
+        set((state) => ({
+          currentEvents: state.currentEvents.map((event) =>
+            event.id === eventId ? { ...event, ...updatedFields } : event
+          ),
+        })),
 
       // Computed
       getHistoryById: (id) => get().history.find((item) => item.id === id),

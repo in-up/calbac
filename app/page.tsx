@@ -107,6 +107,8 @@ export default function HomePage() {
   }
 
   const renderContent = () => {
+    console.log("[DEBUG] Rendering with state:", { isLoading, currentEventsLength: currentEvents.length, lastApiCallHadResults });
+
     if (isLoading) {
       return <LoadingSkeleton />
     }

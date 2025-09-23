@@ -25,20 +25,36 @@ const dictionaries = {
 }
 
 export function AppHeader() {
-  const { language } = useAppStore()
+  const { language, clearCurrentEvents } = useAppStore()
   const t = dictionaries[language] || dictionaries.ko
 
   return (
     <header className="flex items-center justify-between p-4 border-b">
       {/* Left: Logo */}
-      <Link href="/" className="flex items-center gap-2">
+      <Link
+        href="/"
+        className="flex items-center gap-2"
+        onClick={(e) => {
+          // Prevent full page reload, just reset state
+          e.preventDefault()
+          clearCurrentEvents()
+        }}
+      >
         <Image src="/placeholder-logo.svg" alt="Calbac Logo" width={24} height={24} />
         <span className="font-semibold text-lg">Calbac</span>
       </Link>
 
       {/* Center: Menu */}
       <div className="hidden md:flex items-center gap-2">
-        <Button variant="ghost" size="sm" asChild>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={(e) => {
+            e.preventDefault()
+            clearCurrentEvents()
+          }}
+          asChild
+        >
           <Link href="/">{t.extract}</Link>
         </Button>
         <Button variant="ghost" size="sm">

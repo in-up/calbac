@@ -2,8 +2,8 @@ import { useAppStore, type Locale } from "@/store/app-store"
 import type { CalendarEvent, PasteHistoryItem } from "@/types/calendar"
 import Tesseract from "tesseract.js"
 
-const tesseractLangMap = {
-  ko: "kor",
+const tesseractLangMap: Record<Locale, string> = {
+  ko: "kor+eng",
   en: "eng",
   ja: "jpn",
   "zh-CN": "chi_sim",
@@ -11,37 +11,43 @@ const tesseractLangMap = {
 }
 
 export function useCalendarApi() {
-  const { setCurrentEvents, addToHistory, setLoading, setError, language } = useAppStore()
+  const { 
+    setCurrentEvents, 
+    addToHistory, 
+    setLoading, 
+    setOcrLoading,
+    setError, 
+    language 
+  } = useAppStore()
 
   const generateCalendar = async (data: { type: "text" | "image"; content: string | File }) => {
-    setLoading(true)
+    // Reset states at the beginning
     setError(null)
+    setLoading(false)
+    setOcrLoading(false)
 
     let textContent = ""
     const inputType = data.type
 
     try {
       if (data.type === "image" && data.content instanceof File) {
-        console.log("[DEBUG] Hook received a file, starting OCR...");
-        let tesseractLang = tesseractLangMap[language];
-        if (language === 'ko') {
-          tesseractLang = 'kor+eng';
-        }
+        setOcrLoading(true)
+        const tesseractLang = tesseractLangMap[language] || "kor+eng"
         const { data: { text } } = await Tesseract.recognize(data.content, tesseractLang, {
           logger: m => console.log("[DEBUG] Tesseract Progress:", m) 
         });
         textContent = text
-        console.log("[DEBUG] Hook finished OCR, extracted text:", textContent);
+        setOcrLoading(false)
       } else if (typeof data.content === 'string') {
         textContent = data.content
       }
 
       if (!textContent.trim()) {
-        console.log("[DEBUG] No text content to process, aborting API call.");
-        setCurrentEvents([]) // Clear previous results
+        setCurrentEvents([])
         return
       }
 
+      setLoading(true) // Start AI loading
       const response = await fetch("/api/generate-calendar", {
         method: "POST",
         headers: {
@@ -71,15 +77,13 @@ export function useCalendarApi() {
         }
         addToHistory(historyItem)
       }
-
-      return events
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : "Unknown error occurred"
       console.error("Error in generateCalendar:", errorMessage)
       setError(errorMessage)
-      throw error
     } finally {
       setLoading(false)
+      setOcrLoading(false)
     }
   }
 
