@@ -12,6 +12,8 @@ export const metadata: Metadata = {
   description: "붙여넣기 한 번으로 일정 추가하기"
 }
 
+import { TooltipProvider } from "@/components/ui/tooltip"
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -32,10 +34,12 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <Suspense fallback={null}>
-            {children}
-            <Analytics />
-          </Suspense>
+          <TooltipProvider delayDuration={100}>
+            <Suspense fallback={null}>
+              {children}
+              <Analytics />
+            </Suspense>
+          </TooltipProvider>
         </ThemeProvider>
       </body>
     </html>

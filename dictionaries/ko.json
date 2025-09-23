@@ -3,8 +3,8 @@
   "header.menu.usage": "이용 방법",
   "header.menu.settings": "설정",
   "logo.text": "Calnut",
-  "home.title": "캘넛으로 쉽게 일정을 추가해요",
-  "home.subtitle": "텍스트나 이미지를 붙여넣어 일정을 자동으로 추출해보세요",
+  "home.title": "캘넛으로 일정을 쉽게 기록해요",
+  "home.subtitle": "AI가 이미지 또는 텍스트에서 일정을 찾아 캘린더에 저장할 수 있어요.",
   "home.placeholder": "여기에 텍스트나 이미지를 붙여넣으세요...",
   "settings.title": "설정",
   "settings.language.label": "언어 (Language)",
@@ -20,5 +20,9 @@
   "settings.theme.light": "라이트",
   "settings.theme.dark": "다크",
   "settings.storage.label": "로컬 저장소 사용",
-  "settings.storage.description": "'기록 보기' 기능과 언어 설정을 위해 브라우저에 데이터를 저장합니다. 비활성화하면 모든 기록이 삭제됩니다."
+  "settings.storage.description": "'기록 보기' 기능과 언어 설정을 위해 브라우저에 데이터를 저장합니다. 비활성화하면 모든 기록이 삭제됩니다.",
+  "chat.placeholder": "오후 2시 회의...",
+  "chat.tooltip_upload": "이미지 업로드",
+  "chat.tooltip_paste": "클립보드에서 붙여넣기",
+  "footer.history_button": "기록 보기"
 }

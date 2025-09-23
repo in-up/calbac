@@ -20,5 +20,9 @@
   "settings.theme.light": "Light",
   "settings.theme.dark": "Dark",
   "settings.storage.label": "Use Local Storage",
-  "settings.storage.description": "Save data to your browser for the 'History' feature and language settings. Disabling this will clear all history."
+  "settings.storage.description": "Save data to your browser for the 'History' feature and language settings. Disabling this will clear all history.",
+  "chat.placeholder": "Paste or enter event details...",
+  "chat.tooltip_upload": "Upload image",
+  "chat.tooltip_paste": "Paste from clipboard",
+  "footer.history_button": "View History"
 }

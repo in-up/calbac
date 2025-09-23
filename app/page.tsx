@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import { Terminal } from "lucide-react"
+import { History, Terminal } from "lucide-react"
 import { ChatInput } from "@/components/chat-input"
 import { EventCardsList } from "@/components/event-cards-list"
 import { LoadingSkeleton } from "@/components/loading-skeleton"
@@ -141,7 +141,7 @@ export default function HomePage() {
       <div className="space-y-8 text-center">
         <div className="space-y-2">
           <h1 className="text-3xl md:text-4xl tracking-tight" style={{ fontFamily: 'Daisy, sans-serif' }}>{t["home.title"]}</h1>
-          <p className="text-muted-foreground md:text-base">{t["home.subtitle"]}</p>
+          <p className="text-muted-foreground md:text-sm mb-16 mt-2">{t["home.subtitle"]}</p>
         </div>
         <div className="w-full max-w-2xl mx-auto">
           <ChatInput onSubmit={handleSubmit} isDragging={isDragging} />
@@ -192,8 +192,13 @@ export default function HomePage() {
         </div>
 
         <footer className="py-4">
-          <Button variant="link" className="text-muted-foreground" onClick={toggleHistoryModal}>
-            기록 보기
+          <Button 
+            variant="ghost" 
+            className="text-muted-foreground hover:bg-muted/50 hover:no-underline"
+            onClick={toggleHistoryModal}
+          >
+            <History className="h-4 w-4" />
+            {t["footer.history_button"]}
           </Button>
         </footer>
       </main>
