@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server"
 import { GoogleGenerativeAI } from "@google/generative-ai"
+import { kv } from "@vercel/kv"
+import { randomUUID } from "crypto"
 
 // Get API key from environment variables
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "")
@@ -30,8 +32,6 @@ export async function POST(request: Request) {
     const response = await result.response
     const responseText = response.text()
 
-    // AI can sometimes wrap the JSON in ```json ... ``` or add other text.
-    // This regex extracts the JSON object reliably.
     const jsonMatch = responseText.match(/\{.*\}/s)
     if (!jsonMatch) {
       throw new Error("No valid JSON object found in AI response.")
@@ -39,13 +39,31 @@ export async function POST(request: Request) {
     const jsonString = jsonMatch[0]
 
     const parsedContent = JSON.parse(jsonString)
-
-    // Ensure the final response is always in the { events: [...] } format.
     const events = parsedContent.events || []
+
+    // --- Database Logging (Fire-and-forget) ---
+    if (process.env.KV_URL) {
+      const logId = randomUUID()
+      const log = {
+        id: logId,
+        createdAt: new Date().toISOString(),
+        inputType: "text", // Simplified for now
+        inputData: text.slice(0, 500), // Log a snippet
+        outputData: JSON.stringify(events),
+        isSuccess: true,
+        userAgent: request.headers.get("user-agent") || "",
+      }
+      // No `await` here to avoid blocking the response
+      kv.set(`log:${logId}`, JSON.stringify(log)).catch((err) => {
+        console.error("Failed to save log to Vercel KV:", err)
+      })
+    }
+    // --- End of Logging ---
 
     return NextResponse.json({ events })
   } catch (error) {
     console.error("Error calling Gemini API or parsing response:", error)
+    // Also log failures if possible
     return NextResponse.json({ error: "Failed to communicate with AI service or parse response" }, { status: 500 })
   }
 }
