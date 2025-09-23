@@ -4,21 +4,20 @@ import type React from "react"
 import { useState, useRef, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
-import { Send, Loader2 } from "lucide-react"
-import Tesseract from "tesseract.js"
+import { Send, Loader2, UploadCloud } from "lucide-react"
 
 interface ChatInputProps {
-  onSubmit: (data: { type: "text" | "image"; content: string }) => void
+  onSubmit: (data: { type: "text" | "image"; content: string | File }) => void
   isLoading: boolean
+  isDragging: boolean
 }
 
-export function ChatInput({ onSubmit, isLoading }: ChatInputProps) {
+export function ChatInput({ onSubmit, isLoading, isDragging }: ChatInputProps) {
   const [input, setInput] = useState("")
-  const [isOcrLoading, setIsOcrLoading] = useState(false)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
 
   const handleSubmit = () => {
-    if (!input.trim() || isLoading || isOcrLoading) return
+    if (!input.trim() || isLoading) return
     onSubmit({ type: "text", content: input.trim() })
     setInput("")
   }
@@ -40,44 +39,19 @@ export function ChatInput({ onSubmit, isLoading }: ChatInputProps) {
       e.preventDefault()
       const file = imageItem.getAsFile()
       if (file) {
-        setIsOcrLoading(true)
-        Tesseract.recognize(file, "eng+kor", {
-          logger: (m) => console.log(m), // Optional: log progress
-        })
-          .then(({ data: { text } }) => {
-            onSubmit({ type: "image", content: text })
-          })
-          .catch((err) => {
-            console.error("OCR Error:", err)
-            // Optionally, inform the user about the error
-          })
-          .finally(() => {
-            setIsOcrLoading(false)
-          })
+        onSubmit({ type: "image", content: file })
       }
       return
     }
 
-    // Let the default paste action happen for text
     setTimeout(() => {
       const pastedText = textareaRef.current?.value
       if (pastedText && pastedText.trim()) {
         onSubmit({ type: "text", content: pastedText.trim() })
-        setInput("") // Clear textarea after processing
+        setInput("")
       }
     }, 0)
   }
-
-  // Auto-resize textarea
-  useEffect(() => {
-    const textarea = textareaRef.current
-    if (textarea) {
-      textarea.style.height = "auto"
-      textarea.style.height = `${Math.min(textarea.scrollHeight, 200)}px`
-    }
-  }, [input])
-
-  const totalLoading = isLoading || isOcrLoading
 
   return (
     <div className="relative w-full">
@@ -87,23 +61,31 @@ export function ChatInput({ onSubmit, isLoading }: ChatInputProps) {
           handleSubmit()
         }}
       >
-        <Textarea
-          ref={textareaRef}
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={handleKeyDown}
-          onPaste={handlePaste}
-          placeholder={isOcrLoading ? "이미지 분석 중..." : "여기에 텍스트나 이미지를 붙여넣으세요..."}
-          className="min-h-[60px] w-full resize-none rounded-xl border border-input bg-background p-4 pr-16 text-base shadow-sm focus-visible:ring-1 focus-visible:ring-ring"
-          disabled={totalLoading}
-        />
+        <div className="relative">
+          <Textarea
+            ref={textareaRef}
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={handleKeyDown}
+            onPaste={handlePaste}
+            placeholder={isLoading ? "AI가 분석 중입니다..." : "여기에 텍스트나 이미지를 붙여넣으세요..."}
+            className={`min-h-[80px] w-full resize-none rounded-xl border bg-background p-4 pr-16 text-base shadow-sm transition-all duration-200 ease-in-out focus-visible:ring-2 focus-visible:ring-ring ${isDragging ? 'border-2 border-blue-500 ring-4 ring-blue-500/20' : 'border-input'}`}
+            disabled={isLoading}
+          />
+          {isDragging && (
+            <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center rounded-xl bg-blue-500/10">
+                <UploadCloud className="h-8 w-8 text-blue-600" />
+                <p className="mt-2 font-semibold text-blue-600">여기에 파일을 놓아주세요</p>
+            </div>
+          )}
+        </div>
         <Button
           type="submit"
-          disabled={(!input.trim() && !isOcrLoading) || totalLoading}
+          disabled={!input.trim() || isLoading}
           size="icon"
           className="absolute top-1/2 right-3 -translate-y-1/2 rounded-lg"
         >
-          {totalLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Send className="h-5 w-5" />}
+          {isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Send className="h-5 w-5" />}
           <span className="sr-only">전송</span>
         </Button>
       </form>

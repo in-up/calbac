@@ -25,6 +25,7 @@ export default function HomePage() {
     currentEvents,
     isLoading,
     error,
+    setError,
     setCurrentEvents,
     toggleHistoryModal,
     language,
@@ -38,12 +39,52 @@ export default function HomePage() {
 
   const [editingEvent, setEditingEvent] = useState<CalendarEvent | null>(null)
   const [isEditModalOpen, setIsEditModalOpen] = useState(false)
+  const [isDragging, setIsDragging] = useState(false)
 
-  const handleSubmit = async (data: { type: "text" | "image"; content: string }) => {
+  const handleSubmit = async (data: { type: "text" | "image"; content: string | File }) => {
     try {
       await generateCalendar(data)
     } catch (error) {
       console.error("Error processing input:", error)
+    }
+  }
+
+  const handleDragEnter = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault()
+    e.stopPropagation()
+    if (e.dataTransfer.items && e.dataTransfer.items.length > 0) {
+      setIsDragging(true)
+    }
+  }
+
+  const handleDragLeave = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault()
+    e.stopPropagation()
+    // A timer helps prevent flickering when dragging over child elements
+    setTimeout(() => {
+        setIsDragging(false)
+    }, 50)
+  }
+
+  const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault()
+    e.stopPropagation()
+    // This is necessary to show the custom drag overlay
+    e.dataTransfer.dropEffect = 'copy' 
+    setIsDragging(true) 
+  }
+
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault()
+    e.stopPropagation()
+    setIsDragging(false)
+
+    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+      const file = e.dataTransfer.files[0]
+      if (file.type.startsWith("image/")) {
+        handleSubmit({ type: "image", content: file })
+      }
+      e.dataTransfer.clearData()
     }
   }
 
@@ -90,7 +131,7 @@ export default function HomePage() {
                 </AlertDescription>
             </Alert>
             <div className="w-full max-w-2xl mx-auto">
-                <ChatInput onSubmit={handleSubmit} isLoading={isLoading} />
+                <ChatInput onSubmit={handleSubmit} isLoading={isLoading} isDragging={isDragging} setError={setError} />
             </div>
         </div>
       )
@@ -103,14 +144,20 @@ export default function HomePage() {
           <p className="text-muted-foreground md:text-lg">{t["home.subtitle"]}</p>
         </div>
         <div className="w-full max-w-2xl mx-auto">
-          <ChatInput onSubmit={handleSubmit} isLoading={isLoading} />
+          <ChatInput onSubmit={handleSubmit} isLoading={isLoading} isDragging={isDragging} setError={setError} />
         </div>
       </div>
     )
   }
 
   return (
-    <div className="flex flex-col h-screen bg-background">
+    <div
+      className="flex flex-col h-screen bg-background relative"
+      onDragEnter={handleDragEnter}
+      onDragLeave={handleDragLeave}
+      onDragOver={handleDragOver}
+      onDrop={handleDrop}
+    >
       <AppHeader />
 
       {/* Main Content */}

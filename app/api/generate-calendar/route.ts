@@ -66,7 +66,7 @@ export async function POST(request: Request) {
             id: logId,
             createdAt: new Date().toISOString(),
             inputType: type || "text",
-            inputData: text.slice(0, 500), // Log a snippet
+            inputData: typeof text === 'string' ? text.slice(0, 500) : "", // Log a snippet
             outputData: JSON.stringify(events),
             isSuccess: true,
             userAgent: request.headers.get("user-agent") || "",
