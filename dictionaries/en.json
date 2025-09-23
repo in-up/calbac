@@ -1,0 +1,16 @@
+{
+  "header.menu.extract": "Extract Calendar",
+  "header.menu.usage": "How to Use",
+  "header.menu.settings": "Settings",
+  "home.title": "Paste once, manage your schedule.",
+  "home.subtitle": "AI automatically extracts calendar events from text or images.",
+  "home.placeholder": "Paste text or an image here...",
+  "settings.title": "Settings",
+  "settings.language.label": "Language",
+  "settings.language.description": "Sets the language for the UI and AI responses.",
+  "settings.language.korean": "Korean",
+  "settings.language.english": "English",
+  "settings.language.chinese_simplified": "Chinese (Simplified)",
+  "settings.language.chinese_traditional": "Chinese (Traditional)",
+  "settings.language.japanese": "Japanese"
+}

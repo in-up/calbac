@@ -2,34 +2,31 @@ import type { CalendarEvent } from "@/types/calendar"
 import { useAppStore } from "@/store/app-store"
 
 export function useCalendarApi() {
-  const { setCurrentEvents, addToHistory, setLoading, setError } = useAppStore()
+  const { setCurrentEvents, addToHistory, setLoading, setError, language } = useAppStore()
 
   const generateCalendar = async (data: { type: "text" | "image"; content: string }) => {
     setLoading(true)
     setError(null)
 
     try {
-      // TODO: Replace with actual API call
       const response = await fetch("/api/generate-calendar", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ text: data.content }),
+        body: JSON.stringify({ text: data.content, type: data.type, language }), // Send language to API
       })
 
       if (!response.ok) {
-        throw new Error("Failed to generate calendar events")
+        const errorData = await response.json()
+        throw new Error(errorData.error || "Failed to generate calendar events")
       }
 
       const result = await response.json()
-      // The backend now returns a root `events` property
       const events: CalendarEvent[] = (result.events || []).map((e: any) => ({ ...e, id: e.id || `evt-${Math.random()}` }))
 
-      // Update current events
       setCurrentEvents(events)
 
-      // Add to history if there are events
       if (events.length > 0) {
         const historyItem: PasteHistoryItem = {
           id: `h${Date.now()}`,

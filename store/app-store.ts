@@ -2,7 +2,13 @@ import { create } from "zustand"
 import { persist } from "zustand/middleware"
 import type { CalendarEvent, PasteHistoryItem, AppState } from "@/types/calendar"
 
+// Add Locale type for language state
+export type Locale = "ko" | "en" | "zh-CN" | "zh-TW" | "ja"
+
 interface AppStore extends AppState {
+  language: Locale
+  lastApiCallHadResults: boolean | null
+
   // Actions
   setCurrentEvents: (events: CalendarEvent[]) => void
   addToHistory: (item: PasteHistoryItem) => void
@@ -12,6 +18,8 @@ interface AppStore extends AppState {
   removeFromHistory: (id: string) => void
   clearHistory: () => void
   toggleHistoryModal: () => void
+  setLanguage: (language: Locale) => void
+  setLastApiCallHadResults: (hadResults: boolean | null) => void
 
   // Computed
   getHistoryById: (id: string) => PasteHistoryItem | undefined
@@ -26,9 +34,12 @@ export const useAppStore = create<AppStore>()(
       isLoading: false,
       error: null,
       isHistoryModalOpen: false,
+      language: "ko", // Default language
+      lastApiCallHadResults: null,
 
       // Actions
-      setCurrentEvents: (events) => set({ currentEvents: events, error: null }),
+      setCurrentEvents: (events) =>
+        set({ currentEvents: events, error: null, lastApiCallHadResults: events.length > 0 }),
 
       addToHistory: (item) =>
         set((state) => ({
@@ -39,7 +50,7 @@ export const useAppStore = create<AppStore>()(
 
       setError: (error) => set({ error, isLoading: false }),
 
-      clearCurrentEvents: () => set({ currentEvents: [] }),
+      clearCurrentEvents: () => set({ currentEvents: [], lastApiCallHadResults: null }),
 
       removeFromHistory: (id) =>
         set((state) => ({
@@ -50,6 +61,10 @@ export const useAppStore = create<AppStore>()(
 
       toggleHistoryModal: () => set((state) => ({ isHistoryModalOpen: !state.isHistoryModalOpen })),
 
+      setLanguage: (language) => set({ language }),
+
+      setLastApiCallHadResults: (hadResults) => set({ lastApiCallHadResults: hadResults }),
+
       // Computed
       getHistoryById: (id) => get().history.find((item) => item.id === id),
     }),
@@ -57,7 +72,8 @@ export const useAppStore = create<AppStore>()(
       name: "calbac-storage",
       partialize: (state) => ({
         history: state.history,
-      }), // Only persist history, not current events or loading states
+        language: state.language, // Persist language setting
+      }),
     },
   ),
 )

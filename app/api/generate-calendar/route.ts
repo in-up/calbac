@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
 import { GoogleGenerativeAI } from "@google/generative-ai"
-import { kv } from "@vercel/kv"
+import { createClient } from "redis"
 import { randomUUID } from "crypto"
 
 // Get API key from environment variables
@@ -12,23 +12,34 @@ The JSON object for each event must have the following fields: "title", "startDa
 - "title": A concise title for the event.
 - "startDate", "endDate": Must be in ISO 8601 format (YYYY-MM-DDTHH:mm:ss). If only a start time is given, the end time should be one hour after the start time. If it is an all-day event, use only the date (YYYY-MM-DD).
 - "location": The location of the event, if mentioned. Otherwise, null.
-- "description": Any additional details. IMPORTANT: Any newlines in this field must be escaped as \\n.
+- "description": Any additional details. IMPORTANT: Any newlines in this field must be escaped as \n.
 
 Return a JSON object with a single key "events" that contains an array of the extracted event objects. For example: { "events": [...] }.
 If no events are found, the array should be empty: { "events": [] }.
 
 Today's date is ${new Date().toISOString().split("T")[0]}. Base all relative dates like 'tomorrow' on this date.`
 
+const languageMap = {
+  ko: "Korean",
+  en: "English",
+  ja: "Japanese",
+  "zh-CN": "Simplified Chinese",
+  "zh-TW": "Traditional Chinese",
+}
+
 export async function POST(request: Request) {
-  const { text } = await request.json()
+  const { text, type, language = "ko" } = await request.json()
 
   if (!text) {
     return NextResponse.json({ error: "Text is required" }, { status: 400 })
   }
 
+  const responseLanguage = languageMap[language as keyof typeof languageMap] || "Korean"
+  const finalPrompt = `${SYSTEM_PROMPT}\n\nIMPORTANT: Please write your entire response in ${responseLanguage}.\n\nUser Input:\n${text}`
+
   try {
     const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash-latest" })
-    const result = await model.generateContent(SYSTEM_PROMPT + "\n\nUser Input:\n" + text)
+    const result = await model.generateContent(finalPrompt)
     const response = await result.response
     const responseText = response.text()
 
@@ -42,28 +53,36 @@ export async function POST(request: Request) {
     const events = parsedContent.events || []
 
     // --- Database Logging (Fire-and-forget) ---
-    if (process.env.KV_URL) {
-      const logId = randomUUID()
-      const log = {
-        id: logId,
-        createdAt: new Date().toISOString(),
-        inputType: "text", // Simplified for now
-        inputData: text.slice(0, 500), // Log a snippet
-        outputData: JSON.stringify(events),
-        isSuccess: true,
-        userAgent: request.headers.get("user-agent") || "",
-      }
+    if (process.env.REDIS_URL) {
       // No `await` here to avoid blocking the response
-      kv.set(`log:${logId}`, JSON.stringify(log)).catch((err) => {
-        console.error("Failed to save log to Vercel KV:", err)
-      })
+      ;(async () => {
+        try {
+          const redisClient = createClient({ url: process.env.REDIS_URL })
+          redisClient.on("error", (err) => console.error("Redis Client Error", err))
+          await redisClient.connect()
+
+          const logId = randomUUID()
+          const log = {
+            id: logId,
+            createdAt: new Date().toISOString(),
+            inputType: type || "text",
+            inputData: text.slice(0, 500), // Log a snippet
+            outputData: JSON.stringify(events),
+            isSuccess: true,
+            userAgent: request.headers.get("user-agent") || "",
+          }
+          await redisClient.set(`log:${logId}`, JSON.stringify(log))
+          await redisClient.quit()
+        } catch (err) {
+          console.error("Failed to save log to Redis:", err)
+        }
+      })()
     }
     // --- End of Logging ---
 
     return NextResponse.json({ events })
   } catch (error) {
     console.error("Error calling Gemini API or parsing response:", error)
-    // Also log failures if possible
     return NextResponse.json({ error: "Failed to communicate with AI service or parse response" }, { status: 500 })
   }
 }

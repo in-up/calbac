@@ -1,6 +1,8 @@
-"use client"
+'use client'
 
-import { useState, useEffect } from "react"
+import { useState } from "react"
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import { Terminal } from "lucide-react"
 import { ChatInput } from "@/components/chat-input"
 import { EventCardsList } from "@/components/event-cards-list"
 import { LoadingSkeleton } from "@/components/loading-skeleton"
@@ -12,7 +14,11 @@ import { useICSDownload } from "@/hooks/use-ics-download"
 import { AppHeader } from "@/components/app-header"
 import { Button } from "@/components/ui/button"
 import { HistoryModal } from "@/components/history-modal"
-// import { mockHistoryItems } from "@/mocks/calendar-events" // Mock data is no longer needed
+
+// Dictionaries
+import ko from "@/dictionaries/ko.json"
+import en from "@/dictionaries/en.json"
+const dictionaries = { ko, en }
 
 export default function HomePage() {
   const {
@@ -20,9 +26,12 @@ export default function HomePage() {
     isLoading,
     error,
     setCurrentEvents,
-    clearCurrentEvents,
     toggleHistoryModal,
+    language,
+    lastApiCallHadResults,
   } = useAppStore()
+
+  const t = dictionaries[language] || ko
 
   const { generateCalendar } = useCalendarApi()
   const { downloadSingleEvent, downloadMultipleEvents } = useICSDownload()
@@ -56,6 +65,50 @@ export default function HomePage() {
     downloadMultipleEvents(events)
   }
 
+  const renderContent = () => {
+    if (isLoading) {
+      return <LoadingSkeleton />
+    }
+    if (currentEvents.length > 0) {
+      return (
+        <EventCardsList
+          events={currentEvents}
+          onEditEvent={handleEditEvent}
+          onDownloadEvent={handleDownloadEvent}
+          onDownloadAll={handleDownloadAll}
+        />
+      )
+    }
+    if (lastApiCallHadResults === false) {
+      return (
+        <div className="space-y-8 text-center">
+            <Alert className="max-w-2xl mx-auto">
+                <Terminal className="h-4 w-4" />
+                <AlertTitle>결과 없음</AlertTitle>
+                <AlertDescription>
+                    입력하신 내용에서 일정을 추출할 수 없습니다. 다른 내용으로 다시 시도해 주세요.
+                </AlertDescription>
+            </Alert>
+            <div className="w-full max-w-2xl mx-auto">
+                <ChatInput onSubmit={handleSubmit} isLoading={isLoading} />
+            </div>
+        </div>
+      )
+    }
+    // Initial state
+    return (
+      <div className="space-y-8 text-center">
+        <div className="space-y-2">
+          <h1 className="text-3xl md:text-4xl font-bold tracking-tight">{t["home.title"]}</h1>
+          <p className="text-muted-foreground md:text-lg">{t["home.subtitle"]}</p>
+        </div>
+        <div className="w-full max-w-2xl mx-auto">
+          <ChatInput onSubmit={handleSubmit} isLoading={isLoading} />
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="flex flex-col h-screen bg-background">
       <AppHeader />
@@ -72,34 +125,13 @@ export default function HomePage() {
             </div>
           )}
 
-          {isLoading ? (
-            <LoadingSkeleton />
-          ) : currentEvents.length > 0 ? (
-            <EventCardsList
-              events={currentEvents}
-              onEditEvent={handleEditEvent}
-              onDownloadEvent={handleDownloadEvent}
-              onDownloadAll={handleDownloadAll}
-            />
-          ) : (
-            <div className="space-y-8 text-center">
-              <div className="space-y-2">
-                <h1 className="text-3xl md:text-4xl font-bold tracking-tight">
-                  붙여넣기 한 번으로, 일정 관리 시작.
-                </h1>
-                <p className="text-muted-foreground md:text-lg">
-                  AI가 텍스트나 이미지에서 캘린더 이벤트를 자동으로 추출해 드립니다.
-                </p>
-              </div>
-              <div className="w-full max-w-2xl mx-auto">
-                <ChatInput onSubmit={handleSubmit} isLoading={isLoading} />
-              </div>
-            </div>
-          )}
+          {renderContent()}
         </div>
-        
+
         <footer className="py-4">
-            <Button variant="link" className="text-muted-foreground" onClick={toggleHistoryModal}>기록 보기</Button>
+          <Button variant="link" className="text-muted-foreground" onClick={toggleHistoryModal}>
+            기록 보기
+          </Button>
         </footer>
       </main>
 
