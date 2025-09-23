@@ -7,9 +7,8 @@ import { Suspense } from "react"
 import "./globals.css"
 
 export const metadata: Metadata = {
-  title: "Calbac - AI Calendar Generator",
-  description: "AI 기반 캘린더(.ics) 자동 생성 웹앱",
-  generator: "v0.app",
+  title: "캘넛 - 일정을 쉽게 저장하세요",
+  description: "붙여넣기 한 번으로 일정 추가하기"
 }
 
 export default function RootLayout({

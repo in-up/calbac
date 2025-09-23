@@ -14,6 +14,8 @@ import { useICSDownload } from "@/hooks/use-ics-download"
 import { AppHeader } from "@/components/app-header"
 import { Button } from "@/components/ui/button"
 import { HistoryModal } from "@/components/history-modal"
+import { SettingsView } from "@/components/settings-view"
+import { UsageView } from "@/components/usage-view"
 
 // Dictionaries
 import ko from "@/dictionaries/ko.json"
@@ -25,11 +27,11 @@ export default function HomePage() {
     currentEvents,
     isLoading,
     error,
-    setError,
     setCurrentEvents,
     toggleHistoryModal,
     language,
     lastApiCallHadResults,
+    activeView,
   } = useAppStore()
 
   const t = dictionaries[language] || ko
@@ -60,7 +62,6 @@ export default function HomePage() {
   const handleDragLeave = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault()
     e.stopPropagation()
-    // A timer helps prevent flickering when dragging over child elements
     setTimeout(() => {
         setIsDragging(false)
     }, 50)
@@ -69,7 +70,6 @@ export default function HomePage() {
   const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault()
     e.stopPropagation()
-    // This is necessary to show the custom drag overlay
     e.dataTransfer.dropEffect = 'copy' 
     setIsDragging(true) 
   }
@@ -106,9 +106,7 @@ export default function HomePage() {
     downloadMultipleEvents(events)
   }
 
-  const renderContent = () => {
-    console.log("[DEBUG] Rendering with state:", { isLoading, currentEventsLength: currentEvents.length, lastApiCallHadResults });
-
+  const renderMainContent = () => {
     if (isLoading) {
       return <LoadingSkeleton />
     }
@@ -133,7 +131,7 @@ export default function HomePage() {
                 </AlertDescription>
             </Alert>
             <div className="w-full max-w-2xl mx-auto">
-                <ChatInput onSubmit={handleSubmit} isLoading={isLoading} isDragging={isDragging} setError={setError} />
+                <ChatInput onSubmit={handleSubmit} isDragging={isDragging} />
             </div>
         </div>
       )
@@ -142,14 +140,27 @@ export default function HomePage() {
     return (
       <div className="space-y-8 text-center">
         <div className="space-y-2">
-          <h1 className="text-3xl md:text-4xl font-bold tracking-tight">{t["home.title"]}</h1>
+          <h1 className="text-3xl md:text-4xl font-bold tracking-tight" style={{ fontFamily: 'PDH, sans-serif' }}>{t["home.title"]}</h1>
           <p className="text-muted-foreground md:text-lg">{t["home.subtitle"]}</p>
         </div>
         <div className="w-full max-w-2xl mx-auto">
-          <ChatInput onSubmit={handleSubmit} isLoading={isLoading} isDragging={isDragging} setError={setError} />
+          <ChatInput onSubmit={handleSubmit} isDragging={isDragging} />
         </div>
       </div>
     )
+  }
+
+  const renderContent = () => {
+    switch (activeView) {
+      case 'main':
+        return renderMainContent()
+      case 'settings':
+        return <SettingsView />
+      case 'usage':
+        return <UsageView />
+      default:
+        return renderMainContent()
+    }
   }
 
   return (
@@ -160,14 +171,17 @@ export default function HomePage() {
       onDragOver={handleDragOver}
       onDrop={handleDrop}
     >
-      <AppHeader />
+      {/* Position the header to float on top */}
+      <div className="fixed inset-x-0 top-0 z-50 p-4">
+        <AppHeader />
+      </div>
 
-      {/* Main Content */}
-      <main className="flex-1 flex flex-col items-center justify-center p-4 md:p-8">
+      {/* Main Content with padding-top to avoid overlap */}
+      <main className="flex-1 flex flex-col items-center justify-center p-4 md:p-8 pt-24">
         <div className="w-full max-w-4xl flex-1 flex flex-col justify-center">
           {/* Error Display */}
           {error && (
-            <div className="absolute top-20 left-1/2 -translate-x-1/2 w-full max-w-2xl p-4">
+            <div className="absolute top-28 left-1/2 -translate-x-1/2 w-full max-w-2xl p-4">
               <div className="bg-destructive/10 border border-destructive/20 rounded-lg p-4">
                 <p className="text-destructive text-sm">{error}</p>
               </div>

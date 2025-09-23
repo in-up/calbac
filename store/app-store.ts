@@ -4,11 +4,14 @@ import type { CalendarEvent, PasteHistoryItem, AppState } from "@/types/calendar
 
 // Add Locale type for language state
 export type Locale = "ko" | "en" | "zh-CN" | "zh-TW" | "ja"
+export type ActiveView = "main" | "settings" | "usage"
 
 interface AppStore extends AppState {
   language: Locale
   lastApiCallHadResults: boolean | null
   isOcrLoading: boolean
+  activeView: ActiveView
+  useLocalStorage: boolean
 
   // Actions
   setCurrentEvents: (events: CalendarEvent[]) => void
@@ -22,6 +25,8 @@ interface AppStore extends AppState {
   toggleHistoryModal: () => void
   setLanguage: (language: Locale) => void
   updateEvent: (eventId: string, updatedFields: Partial<CalendarEvent>) => void
+  setActiveView: (view: ActiveView) => void
+  setUseLocalStorage: (useLocalStorage: boolean) => void
 }
 
 export const useAppStore = create<AppStore>()(
@@ -36,8 +41,12 @@ export const useAppStore = create<AppStore>()(
       isHistoryModalOpen: false,
       language: "ko", // Default language
       lastApiCallHadResults: null,
+      activeView: "main",
+      useLocalStorage: true,
 
       // Actions
+      setUseLocalStorage: (useLocalStorage) => set({ useLocalStorage }),
+      setActiveView: (view) => set({ activeView: view }),
       setCurrentEvents: (events) =>
         set({ currentEvents: events, error: null, lastApiCallHadResults: events.length > 0 }),
 
@@ -79,6 +88,7 @@ export const useAppStore = create<AppStore>()(
       partialize: (state) => ({
         history: state.history,
         language: state.language, // Persist language setting
+        useLocalStorage: state.useLocalStorage,
       }),
     },
   ),

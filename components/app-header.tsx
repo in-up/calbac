@@ -1,76 +1,98 @@
 'use client'
 
 import Image from "next/image"
-import Link from "next/link"
-import { Button } from "@/components/ui/button"
-import { Settings } from "lucide-react"
-import { useAppStore } from "@/store/app-store"
+import { useAppStore, ActiveView } from "@/store/app-store"
+import { Tab } from '@headlessui/react'
+import { Fragment } from 'react'
+import ko from "@/dictionaries/ko.json"
+import en from "@/dictionaries/en.json"
 
-// A simple dictionary for the header, will be expanded
-const dictionaries = {
-  ko: {
-    extract: "캘린더 추출",
-    usage: "사용 방법",
-    settings: "설정"
-  },
-  en: {
-    extract: "Extract Calendar",
-    usage: "How to Use",
-    settings: "Settings"
-  },
-  // Add other languages as needed
-  "zh-CN": { extract: "日历提取", usage: "使用方法", settings: "设置" },
-  "zh-TW": { extract: "行事曆擷取", usage: "使用方法", settings: "設定" },
-  ja: { extract: "カレンダー抽出", usage: "使い方", settings: "設定" }
-}
+const dictionaries = { ko, en }
 
 export function AppHeader() {
-  const { language, clearCurrentEvents } = useAppStore()
+  const { language, clearCurrentEvents, activeView, setActiveView } = useAppStore()
   const t = dictionaries[language] || dictionaries.ko
 
+  const handleTabChange = (view: ActiveView) => {
+    setActiveView(view)
+    if (view === 'main') {
+      clearCurrentEvents()
+    }
+  }
+
+  const getSelectedIndex = () => {
+    switch (activeView) {
+      case 'main':
+        return 0
+      case 'usage':
+        return 1
+      case 'settings':
+        return 2
+      default:
+        return 0
+    }
+  }
+
   return (
-    <header className="flex items-center justify-between p-4 border-b">
-      {/* Left: Logo */}
-      <Link
-        href="/"
-        className="flex items-center gap-2"
-        onClick={(e) => {
-          // Prevent full page reload, just reset state
-          e.preventDefault()
-          clearCurrentEvents()
-        }}
-      >
-        <Image src="/placeholder-logo.svg" alt="Calbac Logo" width={24} height={24} />
-        <span className="font-semibold text-lg">Calbac</span>
-      </Link>
-
-      {/* Center: Menu */}
-      <div className="hidden md:flex items-center gap-2">
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={(e) => {
-            e.preventDefault()
-            clearCurrentEvents()
-          }}
-          asChild
+    <div className="w-full">
+      <div className="relative mx-auto flex max-w-fit items-center gap-1 rounded-full bg-muted/90 p-1 backdrop-blur-md">
+        <button
+          className="flex flex-shrink-0 items-center gap-2 py-1 pl-3 pr-2"
+          onClick={() => handleTabChange('main')}
         >
-          <Link href="/">{t.extract}</Link>
-        </Button>
-        <Button variant="ghost" size="sm">
-          {t.usage}
-        </Button>
-      </div>
+          <Image src="/logo.png" alt="Calbac Logo" width={20} height={20} />
+          <span className="font-semibold" style={{ fontFamily: 'PDH, sans-serif' }}>{t["logo.text"]}</span>
+        </button>
 
-      {/* Right: Settings */}
-      <div>
-        <Button variant="ghost" size="icon" asChild>
-          <Link href="/settings">
-            <Settings className="h-5 w-5" />
-            <span className="sr-only">{t.settings}</span>
-          </Link>
-        </Button>
+        <div className="hidden items-center md:flex">
+          <Tab.Group selectedIndex={getSelectedIndex()}>
+            <Tab.List className="flex items-center gap-1">
+              <Tab as={Fragment}>
+                {({ selected }) => (
+                  <button
+                    onClick={() => handleTabChange('main')}
+                    className={`px-3 py-2 text-sm font-medium rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
+                      selected 
+                        ? 'bg-background text-foreground'
+                        : 'text-muted-foreground hover:text-foreground'
+                    }`}
+                  >
+                    {t["header.menu.extract"]}
+                  </button>
+                )}
+              </Tab>
+              <Tab as={Fragment}>
+                 {({ selected }) => (
+                  <button
+                    onClick={() => handleTabChange('usage')}
+                    className={`px-3 py-2 text-sm font-medium rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
+                      selected
+                        ? 'bg-background text-foreground'
+                        : 'text-muted-foreground hover:text-foreground'
+                    }`}
+                  >
+                    {t["header.menu.usage"]}
+                  </button>
+                )}
+              </Tab>
+              <Tab as={Fragment}>
+                {({ selected }) => (
+                  <button
+                    onClick={() => handleTabChange('settings')}
+                    className={`px-3 py-2 text-sm font-medium rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
+                      selected
+                        ? 'bg-background text-foreground'
+                        : 'text-muted-foreground hover:text-foreground'
+                    }`}
+                  >
+                    {t["header.menu.settings"]}
+                  </button>
+                )}
+              </Tab>
+            </Tab.List>
+          </Tab.Group>
+        </div>
       </div>
-    </header>
+    </div>
   )
 }
