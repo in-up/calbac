@@ -12,9 +12,10 @@ The JSON object for each event must have the following fields: "title", "startDa
 - "title": A concise title for the event.
 - "startDate", "endDate": Must be in ISO 8601 format (YYYY-MM-DDTHH:mm:ss). If only a start time is given, the end time should be one hour after the start time. If it is an all-day event, use only the date (YYYY-MM-DD).
 - "location": The location of the event, if mentioned. Otherwise, null.
-- "description": Any additional details. IMPORTANT: Any newlines in this field must be escaped as \n.
+- "description": Any additional details. All special characters, especially newlines, inside this string field MUST be properly escaped (e.g., newlines as \n).
 
-Return a JSON object with a single key "events" that contains an array of the extracted event objects. For example: { "events": [...] }.
+Your response MUST be a single, valid JSON object and nothing else. Do not include any explanatory text before or after the JSON object.
+The JSON object must have a single key "events" that contains an array of the extracted event objects. For example: { "events": [...] }.
 If no events are found, the array should be empty: { "events": [] }.
 
 Today's date is ${new Date().toISOString().split("T")[0]}. Base all relative dates like 'tomorrow' on this date.`
@@ -38,7 +39,7 @@ export async function POST(request: Request) {
   const finalPrompt = `${SYSTEM_PROMPT}\n\nIMPORTANT: Please write your entire response in ${responseLanguage}.\n\nUser Input:\n${text}`
 
   try {
-    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash-latest" })
+    const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" })
     const result = await model.generateContent(finalPrompt)
     const response = await result.response
     const responseText = response.text()

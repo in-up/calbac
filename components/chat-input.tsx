@@ -99,7 +99,7 @@ export function ChatInput({ onSubmit, isDragging }: ChatInputProps) {
             e.preventDefault()
             handleSubmit()
           }}
-          className={`relative flex w-full flex-col rounded-3xl border bg-background p-3 transition-all duration-200 ease-in-out shadow-md/3 ${isDragging ? 'border-blue-500 ring-2 ring-blue-500/30' : 'border-input'}`}>
+          className={`relative flex w-full flex-col rounded-3xl border bg-background dark:bg-input p-3 transition-all duration-200 ease-in-out shadow-md/3 ${isDragging ? 'border-blue-500 ring-2 ring-blue-500/30' : 'border-border'}`}>
           
           <Textarea
             ref={textareaRef}
